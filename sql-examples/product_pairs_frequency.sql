@@ -9,25 +9,25 @@ WHERE order_id NOT IN ( SELECT order_id FROM user_actions WHERE action = 'cancel
 ),
 
 list_of_products_name AS(
-SELECT lp.order_id, name 
+SELECT DISTINCT lp.order_id, name 
 FROM list_of_products AS lp 
 JOIN products ON products.product_id = lp.product_id
 ),
 
 product_pairs AS (
-SELECT DISTINCT q1.order_id,
-CASE 
-WHEN q1.name > q2.name THEN array_cat(ARRAY[q2.name], ARRAY[q1.name]) 
-WHEN q1.name < q2.name THEN array_cat(ARRAY[q1.name], ARRAY[q2.name]) 
-END AS pair
+SELECT q1.order_id,
+array_cat(ARRAY[q1.name], ARRAY[q2.name]) AS pair
 FROM list_of_products_name AS q1 
 JOIN list_of_products_name AS q2 ON q1.order_id = q2.order_id 
-                          AND q1.name <> q2.name
+                          AND q1.name < q2.name
 )
 
 SELECT pair, COUNT(*) AS count_pair
 FROM product_pairs
 GROUP BY pair 
 ORDER BY count_pair DESC , pair
+
+
+
 
 

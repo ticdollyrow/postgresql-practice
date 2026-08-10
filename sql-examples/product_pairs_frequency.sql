@@ -12,7 +12,6 @@ list_of_products_name AS(
 SELECT lp.order_id, name 
 FROM list_of_products AS lp 
 JOIN products ON products.product_id = lp.product_id
-/*ORDER BY lp.order_id, name   */
 ),
 
 product_pairs AS (
